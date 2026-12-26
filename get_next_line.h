@@ -6,7 +6,7 @@
 /*   By: malquran <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 04:16:26 by malquran          #+#    #+#             */
-/*   Updated: 2026/12/20 14:02:11 by malquran         ###   ########.fr       */
+/*   Updated: 2026/12/26 14:20:00 by malquran         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,11 @@
 
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 42
+# endif
+
+# if BUFFER_SIZE < 0
+#  undef BUFFER_SIZE
+#  define BUFFER_SIZE 0
 # endif
 
 char	*get_next_line(int fd);

@@ -6,7 +6,7 @@
 /*   By: malquran <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 04:16:26 by malquran          #+#    #+#             */
-/*   Updated: 2026/12/20 14:41:07 by malquran         ###   ########.fr       */
+/*   Updated: 2026/12/26 14:20:00 by malquran         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ static char	*extract_line(char *stash)
 	return (ft_substr(stash, 0, ft_strlen(stash)));
 }
 
-static char	*update_stash(char *stash)
+static char	*update_stash(char *stash, char **line)
 {
 	char	*store;
 	char	*rest;
@@ -68,6 +68,11 @@ static char	*update_stash(char *stash)
 		return (NULL);
 	}
 	rest = ft_substr(stash, (store - stash) + 1, ft_strlen(store + 1));
+	if (rest == NULL)
+	{
+		free(*line);
+		*line = NULL;
+	}
 	free(stash);
 	return (rest);
 }
@@ -94,6 +99,6 @@ char	*get_next_line(int fd)
 		stash = NULL;
 		return (NULL);
 	}
-	stash = update_stash(stash);
+	stash = update_stash(stash, &line);
 	return (line);
 }

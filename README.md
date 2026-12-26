@@ -32,7 +32,8 @@ This repository contains the mandatory part only.
 ## Instructions
 
 Compile the two source files together with your own program. `BUFFER_SIZE` sets
-how many bytes are requested from `read()` at a time; it defaults to 42.
+how many bytes are requested from `read()` at a time; it defaults to 42. With a
+`BUFFER_SIZE` of 0 or less, the function always returns `NULL`.
 
 ```sh
 cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c
@@ -99,6 +100,8 @@ Why this design:
 Known limits: only one file descriptor can be read at a time (one stash), which
 is the scope of the mandatory part. Appending with `ft_strjoin` copies the stash
 on every read, so very long lines with `BUFFER_SIZE=1` are slow (quadratic).
+In the same way, `update_stash` copies the rest of the stash after every line, so
+a big file made of many short lines is slow with a very large `BUFFER_SIZE`.
 
 ## Resources
 
