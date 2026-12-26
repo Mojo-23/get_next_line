@@ -6,7 +6,7 @@
 /*   By: malquran <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 04:16:26 by malquran          #+#    #+#             */
-/*   Updated: 2026/12/26 14:20:00 by malquran         ###   ########.fr       */
+/*   Updated: 2026/12/26 14:03:43 by malquran         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,7 +83,7 @@ char	*get_next_line(int fd)
 	char		*buf;
 	char		*line;
 
-	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
+	if (fd < 0 || BUFFER_SIZE <= 0)
 	{
 		free(stash);
 		stash = NULL;

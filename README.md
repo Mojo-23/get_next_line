@@ -68,6 +68,64 @@ int	main(void)
 The caller owns every returned line and must `free` it. To read standard input,
 call `get_next_line(0)`.
 
+### Quick test
+
+Copy and paste this whole block in the root of the repository. It creates a
+`main.c` and a `test.txt`, compiles everything and prints each line:
+
+```sh
+cat > main.c << 'EOF'
+#include <fcntl.h>
+#include <stdio.h>
+#include "get_next_line.h"
+
+int	main(int argc, char **argv)
+{
+	int		fd;
+	int		i;
+	char	*line;
+
+	fd = 0;
+	if (argc > 1)
+		fd = open(argv[1], O_RDONLY);
+	i = 1;
+	line = get_next_line(fd);
+	while (line != NULL)
+	{
+		printf("[%d] %s", i, line);
+		free(line);
+		line = get_next_line(fd);
+		i++;
+	}
+	printf("\n[end] NULL\n");
+	if (fd > 0)
+		close(fd);
+	return (0);
+}
+EOF
+printf 'Hello World\n42 Amman\n\nlast line without newline' > test.txt
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c -o gnl
+./gnl test.txt
+```
+
+Expected output:
+
+```
+[1] Hello World
+[2] 42 Amman
+[3] 
+[4] last line without newline
+[end] NULL
+```
+
+Check for leaks, try the standard input, then clean up:
+
+```sh
+valgrind --leak-check=full ./gnl test.txt
+printf 'from\nstdin\n' | ./gnl
+rm -f gnl main.c test.txt
+```
+
 ## Algorithm
 
 `read()` returns fixed-size chunks, not lines, so two problems must be solved:
@@ -94,8 +152,8 @@ Why this design:
 - Every function that receives the stash either returns it, returns its
   replacement, or frees it. All error paths (invalid fd, `read` error, `malloc`
   failure) free the stash and return `NULL`.
-- An invalid file descriptor is detected with `read(fd, 0, 0)`, which reads
-  nothing but lets the kernel validate the descriptor.
+- A negative file descriptor is rejected before anything is allocated. Any other
+  invalid descriptor is detected when `read()` returns -1.
 
 Known limits: only one file descriptor can be read at a time (one stash), which
 is the scope of the mandatory part. Appending with `ft_strjoin` copies the stash
